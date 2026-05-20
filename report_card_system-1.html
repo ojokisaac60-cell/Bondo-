@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bondo Army Secondary School – Report Card System</title>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --army-dark: #1a2a1a;
+    --army-green: #2d5a27;
+    --army-mid: #4a7c3f;
+    --army-light: #7db87a;
+    --gold: #c9a84c;
+    --gold-light: #f0d080;
+    --cream: #fdf8f0;
+    --paper: #fffdf8;
+    --red-grade: #c0392b;
+    --blue-accent: #2c5282;
+    --text-dark: #1a1a1a;
+    --text-mid: #444;
+    --text-light: #777;
+    --border: #d4c9a8;
+    --shadow: 0 4px 24px rgba(45,90,39,0.10);
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--army-dark);
+    min-height: 100vh;
+    color: var(--text-dark);
+  }
+
+  /* ===== TOP NAV ===== */
+  .topnav {
+    background: linear-gradient(135deg, var(--army-dark) 0%, var(--army-green) 100%);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid var(--gold);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .topnav .brand { display: flex; align-items: center; gap: 10px; }
+  .topnav .brand .shield {
+    width: 38px; height: 38px;
+    background: var(--gold);
+    clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .topnav .brand-text { color: #fff; }
+  .topnav .brand-text .school-name { font-family: 'Bitter', serif; font-size: 14px; font-weight: 700; line-height: 1; }
+  .topnav .brand-text .school-sub { font-size: 10px; color: var(--gold-light); opacity: .85; }
+  .topnav .user-info {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 24px; padding: 6px 14px;
+    cursor: pointer; color: #fff; font-size: 13px;
+  }
+  .topnav .user-info span { color: var(--gold-light); font-weight: 600; }
+
+  /* ===== PAGES ===== */
+  .page { display: none; padding: 20px 16px; max-width: 700px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* ===== LOGIN SCREEN ===== */
+  #loginPage {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; min-height: 90vh; gap: 0;
+    background: transparent; max-width: 100%; padding: 30px 20px;
+  }
+  .login-card {
+    background: var(--paper);
+    border-radius: 20px;
+    padding: 36px 28px;
+    width: 100%; max-width: 420px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    border: 1px solid var(--border);
+  }
+  .login-logo {
+    text-align: center; margin-bottom: 28px;
+  }
+  .login-logo .crest {
+    width: 72px; height: 72px;
+    background: linear-gradient(135deg, var(--army-green), var(--army-dark));
+    clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 32px; margin-bottom: 12px;
+  }
+  .login-logo h2 { font-family: 'Bitter', serif; font-size: 18px; color: var(--army-dark); font-weight: 700; }
+  .login-logo p { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+  .login-role-tabs {
+    display: flex; gap: 6px; margin-bottom: 22px;
+    background: #f0ece0; border-radius: 10px; padding: 4px;
+  }
+  .login-role-tabs button {
+    flex: 1; padding: 8px 4px; border: none; border-radius: 8px;
+    background: transparent; font-size: 12px; font-weight: 600;
+    color: var(--text-mid); cursor: pointer; transition: all .2s;
+  }
+  .login-role-tabs button.active {
+    background: var(--army-green); color: #fff;
+    box-shadow: 0 2px 8px rgba(45,90,39,0.25);
+  }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-mid); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .5px; }
+  .form-group input, .form-group select {
+    width: 100%; padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px; font-size: 14px; font-family: 'DM Sans', sans-serif;
+    background: #fff; color: var(--text-dark);
+    transition: border-color .2s;
+    outline: none;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--army-green); }
+  .btn-primary {
+    width: 100%; padding: 14px;
+    background: linear-gradient(135deg, var(--army-green), var(--army-mid));
+    color: #fff; border: none; border-radius: 10px;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    box-shadow: 0 4px 16px rgba(45,90,39,0.3);
+    transition: transform .1s, box-shadow .2s;
+    letter-spacing: .3px;
+  }
+  .btn-primary:active { transform: scale(.98); }
+  .btn-primary:hover { box-shadow: 0 6px 20px rgba(45,90,39,0.4); }
+  .btn-secondary {
+    padding: 10px 20px; background: transparent;
+    border: 1.5px solid var(--army-green); color: var(--army-green);
+    border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: all .2s;
+  }
+  .btn-secondary:hover { background: var(--army-green); color: #fff; }
+  .btn-danger {
+    padding: 10px 20px; background: #c0392b;
+    border: none; color: #fff;
+    border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+  }
+  .btn-gold {
+    padding: 12px 24px; background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    border: none; color: var(--army-dark);
+    border-radius: 10px; font-size: 14px; font-weight: 700;
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+    box-shadow: 0 4px 12px rgba(201,168,76,0.3);
+  }
+
+  /* ===== DASHBOARD ===== */
+  .dash-header {
+    background: linear-gradient(135deg, var(--army-green), var(--army-mid));
+    border-radius: var(--radius); padding: 22px 20px;
+    color: #fff; margin-bottom: 20px;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: var(--shadow);
+  }
+  .dash-header h2 { font-family: 'Bitter', serif; font-size: 20px; }
+  .dash-header p { font-size: 13px; opacity: .8; margin-top: 4px; }
+  .dash-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .dash-card {
+    background: var(--paper);
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    border: 1px solid var(--border);
+    cursor: pointer; transition: transform .15s, box-shadow .15s;
+    box-shadow: var(--shadow);
+  }
+  .dash-card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(45,90,39,0.15); }
+  .dash-card .icon { font-size: 28px; margin-bottom: 8px; }
+  .dash-card .card-label { font-size: 12px; color: var(--text-light); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+  .dash-card .card-value { font-size: 22px; font-weight: 700; color: var(--army-dark); margin-top: 2px; }
+
+  /* ===== TEACHER ENTRY ===== */
+  .section-card {
+    background: var(--paper);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .section-header {
+    background: linear-gradient(135deg, var(--army-dark), var(--army-green));
+    padding: 14px 18px;
+    color: #fff; display: flex; align-items: center; justify-content: space-between;
+  }
+  .section-header h3 { font-family: 'Bitter', serif; font-size: 16px; }
+  .section-header .badge {
+    background: var(--gold); color: var(--army-dark);
+    border-radius: 20px; padding: 2px 10px;
+    font-size: 11px; font-weight: 700;
+  }
+  .section-body { padding: 16px 18px; }
+  .student-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid #f0ece0;
+  }
+  .student-row:last-child { border-bottom: none; }
+  .student-name { flex: 1; font-size: 13px; font-weight: 600; color: var(--army-dark); }
+  .marks-inputs { display: flex; gap: 8px; align-items: center; }
+  .marks-inputs input {
+    width: 60px; padding: 8px 6px; text-align: center;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    font-size: 13px; font-weight: 600; font-family: 'DM Sans', sans-serif;
+    outline: none; transition: border-color .2s;
+  }
+  .marks-inputs input:focus { border-color: var(--army-green); }
+  .marks-inputs .marks-label { font-size: 10px; color: var(--text-light); text-align: center; }
+  .grade-pill {
+    padding: 4px 10px; border-radius: 20px;
+    font-size: 12px; font-weight: 700; min-width: 36px; text-align: center;
+  }
+  .grade-A { background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; }
+  .grade-B { background: #e3f2fd; color: #0d47a1; border: 1px solid #90caf9; }
+  .grade-C { background: #fff9c4; color: #f57f17; border: 1px solid #fff176; }
+  .grade-D { background: #fce4ec; color: #880e4f; border: 1px solid #f48fb1; }
+  .grade-E { background: #ffebee; color: #b71c1c; border: 1px solid #ef9a9a; }
+  .grade-x { background: #f5f5f5; color: #999; border: 1px solid #e0e0e0; }
+
+  /* ===== REPORT CARD VIEW ===== */
+  .report-card {
+    background: #fff;
+    border-radius: var(--radius);
+    border: 2px solid var(--army-green);
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+  }
+  .rc-header {
+    background: linear-gradient(135deg, var(--army-dark) 0%, var(--army-green) 100%);
+    padding: 20px;
+    text-align: center; color: #fff;
+    border-bottom: 3px solid var(--gold);
+  }
+  .rc-header .school-title { font-family: 'Bitter', serif; font-size: 15px; font-weight: 700; }
+  .rc-header .rc-meta { font-size: 11px; opacity: .8; margin-top: 2px; }
+  .rc-header .report-title {
+    margin-top: 10px; font-family: 'Bitter', serif;
+    font-size: 13px; color: var(--gold-light);
+    border-top: 1px solid rgba(255,255,255,0.2);
+    padding-top: 8px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+  }
+  .rc-student-info {
+    display: flex; gap: 20px; padding: 14px 16px;
+    background: #f8f5ee; border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .rc-student-info .info-item { }
+  .rc-student-info .info-label { font-size: 10px; color: var(--text-light); font-weight: 600; text-transform: uppercase; }
+  .rc-student-info .info-value { font-weight: 700; color: var(--army-dark); }
+
+  .rc-table-wrap { overflow-x: auto; }
+  .rc-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .rc-table th {
+    background: var(--army-dark); color: #fff;
+    padding: 8px 10px; text-align: left; font-size: 10px;
+    text-transform: uppercase; letter-spacing: .4px; font-weight: 700;
+  }
+  .rc-table td { padding: 8px 10px; border-bottom: 1px solid #f0ece0; }
+  .rc-table tr:nth-child(even) td { background: #fafaf5; }
+  .rc-table tr:last-child td { border-bottom: none; }
+  .rc-table td:nth-child(3), .rc-table td:nth-child(4) { text-align: center; font-weight: 700; }
+
+  .rc-overall {
+    background: linear-gradient(135deg, var(--army-dark), var(--army-green));
+    color: #fff; padding: 12px 16px;
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
+    font-size: 12px; font-weight: 600;
+  }
+  .rc-overall .overall-item .label { opacity: .7; font-size: 10px; }
+  .rc-overall .overall-item .value { font-size: 16px; font-weight: 700; color: var(--gold-light); }
+
+  .rc-grading { padding: 14px 16px; }
+  .rc-grading h4 { font-family: 'Bitter', serif; font-size: 13px; color: var(--army-green); margin-bottom: 8px; }
+  .grade-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .grade-legend-item { display: flex; gap: 8px; align-items: flex-start; font-size: 11px; }
+  .grade-legend-item .gl-grade { font-weight: 700; min-width: 20px; }
+  .grade-legend-item .gl-name { color: var(--text-mid); font-weight: 600; }
+  .grade-legend-item .gl-desc { color: var(--text-light); font-size: 10px; }
+
+  .rc-comments { padding: 14px 16px; border-top: 1px solid var(--border); }
+  .rc-comments h4 { font-family: 'Bitter', serif; font-size: 13px; color: var(--army-green); margin-bottom: 10px; }
+  .comment-row { margin-bottom: 12px; }
+  .comment-label { font-size: 10px; font-weight: 700; color: var(--text-mid); text-transform: uppercase; margin-bottom: 3px; }
+  .comment-text { font-size: 12px; color: var(--text-dark); font-style: italic; line-height: 1.5; }
+  .comment-sign { font-size: 11px; color: var(--text-light); margin-top: 3px; }
+
+  .rc-result-bar {
+    margin: 12px 16px;
+    background: #f0ece0; border-radius: 8px; overflow: hidden;
+  }
+  .rc-result-inner {
+    padding: 10px 16px; font-size: 12px; font-weight: 700; color: #fff;
+    background: var(--army-green);
+  }
+  .rc-result-inner.result-1 { background: #1b5e20; }
+  .rc-result-inner.result-2 { background: #e65100; }
+  .rc-result-inner.result-3 { background: #b71c1c; }
+  .rc-result-inner.result-4 { background: #4a148c; }
+
+  .rc-footer {
+    padding: 10px 16px; background: #f8f5ee;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between;
+    font-size: 10px; color: var(--text-light);
+  }
+
+  /* ===== ADMIN PANEL ===== */
+  .admin-tabs {
+    display: flex; gap: 8px; margin-bottom: 18px; overflow-x: auto; padding-bottom: 4px;
+  }
+  .admin-tab {
+    padding: 8px 16px; border: 1.5px solid var(--border);
+    border-radius: 20px; background: var(--paper);
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    white-space: nowrap; transition: all .2s; color: var(--text-mid);
+  }
+  .admin-tab.active { background: var(--army-green); color: #fff; border-color: var(--army-green); }
+  .admin-sub-page { display: none; }
+  .admin-sub-page.active { display: block; }
+
+  .list-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; border-bottom: 1px solid #f0ece0;
+  }
+  .list-item:last-child { border-bottom: none; }
+  .list-item .item-main { font-size: 13px; font-weight: 600; color: var(--army-dark); }
+  .list-item .item-sub { font-size: 11px; color: var(--text-light); }
+  .list-item .item-actions { display: flex; gap: 6px; }
+
+  .add-form { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .add-form .form-row { display: flex; gap: 10px; }
+  .add-form .form-row .form-group { flex: 1; }
+
+  /* ===== ALERTS ===== */
+  .alert {
+    padding: 12px 16px; border-radius: 10px;
+    font-size: 13px; font-weight: 500;
+    margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .alert-success { background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; }
+  .alert-error { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+  .alert-info { background: #e3f2fd; color: #1565c0; border: 1px solid #90caf9; }
+
+  /* ===== UTILITIES ===== */
+  .mt-12 { margin-top: 12px; }
+  .mt-16 { margin-top: 16px; }
+  .flex { display: flex; }
+  .gap-8 { gap: 8px; }
+  .gap-12 { gap: 12px; }
+  .justify-between { justify-content: space-between; }
+  .align-center { align-items: center; }
+  .wrap { flex-wrap: wrap; }
+  .text-center { text-align: center; }
+  .hidden { display: none !important; }
+  .fw-bold { font-weight: 700; }
+  .text-army { color: var(--army-green); }
+  .text-gold { color: var(--gold); }
+  .loading { text-align: center; padding: 30px; color: var(--text-light); }
+  .spinner { display: inline-block; width: 24px; height: 24px; border: 3px solid #e0e0e0; border-top-color: var(--army-green); border-radius: 50%; animation: spin .8s linear infinite; margin-right: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .page-title { font-family: 'Bitter', serif; font-size: 20px; color: var(--cream); margin-bottom: 4px; }
+  .page-sub { font-size: 12px; color: rgba(255,255,255,0.5); margin-bottom: 18px; }
+
+  /* ===== SELECT STUDENT LIST ===== */
+  .student-search { margin-bottom: 12px; }
+  .student-list-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; background: var(--paper);
+    border: 1px solid var(--border); border-radius: 10px;
+    margin-bottom: 8px; cursor: pointer; transition: all .15s;
+  }
+  .student-list-item:hover { border-color: var(--army-green); background: #f0f7ee; }
+  .student-list-item .sli-name { font-weight: 600; font-size: 14px; color: var(--army-dark); }
+  .student-list-item .sli-class { font-size: 11px; color: var(--text-light); }
+  .student-list-item .sli-arrow { color: var(--army-green); font-size: 18px; }
+
+  /* Print */
+  @media print {
+    body { background: #fff !important; }
+    .topnav, .page-title, .page-sub, .no-print { display: none !important; }
+    .page.active { padding: 0; }
+    .report-card { box-shadow: none; border: 1px solid #ccc; }
+  }
+
+  @media (max-width: 380px) {
+    .dash-cards { grid-template-columns: 1fr; }
+    .marks-inputs input { width: 52px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div class="topnav" id="topNav">
+  <div class="brand">
+    <div class="shield">⚔️</div>
+    <div class="brand-text">
+      <div class="school-name">Bondo Army S.S.</div>
+      <div class="school-sub">Report Card System</div>
+    </div>
+  </div>
+  <div class="user-info" id="userInfoBtn" onclick="showLogout()" style="display:none;">
+    <span id="currentUserName">–</span> ▾
+  </div>
+</div>
+
+<!-- ================ LOGIN PAGE ================ -->
+<div id="loginPage" style="display:flex;">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="crest">⚔️</div>
+      <h2>Uganda Peoples' Defence Forces<br>Bondo Army Secondary School</h2>
+      <p>Online Report Card System • Term One 2025</p>
+    </div>
+    <div class="login-role-tabs">
+      <button class="active" onclick="setRole('admin',this)">🛡️ Admin</button>
+      <button onclick="setRole('teacher',this)">📚 Teacher</button>
+      <button onclick="setRole('parent',this)">👨‍👩‍👧 Parent</button>
+    </div>
+    <div id="loginFormArea">
+      <div class="form-group">
+        <label>Username / ID</label>
+        <input type="text" id="loginUser" placeholder="Enter your ID">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="Enter password">
+      </div>
+      <div id="loginError" class="alert alert-error hidden">❌ Invalid credentials. Try again.</div>
+      <button class="btn-primary" onclick="doLogin()">Login →</button>
+    </div>
+    <p style="text-align:center;font-size:11px;color:var(--text-light);margin-top:14px;">Demo: admin/admin123 | teacher1/pass | parent1/pass</p>
+  </div>
+</div>
+
+<!-- ================ ADMIN DASHBOARD ================ -->
+<div id="adminPage" class="page">
+  <div class="page-title">Admin Dashboard</div>
+  <div class="page-sub">Manage school data, teachers, students & reports</div>
+
+  <div class="dash-header">
+    <h2>🏫 Bondo Army Secondary School</h2>
+    <p>Term One 2025 — Academic Year Management</p>
+  </div>
+  <div class="dash-cards">
+    <div class="dash-card" onclick="adminTab('students')">
+      <div class="icon">👩‍🎓</div>
+      <div class="card-label">Students</div>
+      <div class="card-value" id="statStudents">0</div>
+    </div>
+    <div class="dash-card" onclick="adminTab('teachers')">
+      <div class="icon">👨‍🏫</div>
+      <div class="card-label">Teachers</div>
+      <div class="card-value" id="statTeachers">0</div>
+    </div>
+    <div class="dash-card" onclick="adminTab('reports')">
+      <div class="icon">📋</div>
+      <div class="card-label">Reports</div>
+      <div class="card-value" id="statReports">0</div>
+    </div>
+    <div class="dash-card" onclick="adminTab('classes')">
+      <div class="icon">🏛️</div>
+      <div class="card-label">Classes</div>
+      <div class="card-value" id="statClasses">0</div>
+    </div>
+  </div>
+
+  <div class="admin-tabs">
+    <button class="admin-tab active" onclick="adminTab('students',this)">Students</button>
+    <button class="admin-tab" onclick="adminTab('teachers',this)">Teachers</button>
+    <button class="admin-tab" onclick="adminTab('classes',this)">Classes</button>
+    <button class="admin-tab" onclick="adminTab('reports',this)">All Reports</button>
+    <button class="admin-tab" onclick="adminTab('settings',this)">Settings</button>
+  </div>
+
+  <!-- Students Sub -->
+  <div class="admin-sub-page active" id="adminStudents">
+    <div class="section-card">
+      <div class="section-header">
+        <h3>Students</h3>
+        <div class="badge" id="studentCount">0</div>
+      </div>
+      <div class="add-form">
+        <div class="form-row">
+          <div class="form-group"><label>Full Name</label><input type="text" id="newStudentName" placeholder="e.g. AKELLO DOREEN"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Class</label>
+            <select id="newStudentClass"><option value="S1A">S1A</option><option value="S1B">S1B</option><option value="S2A">S2A</option><option value="S2B">S2B</option><option value="S3A">S3A</option><option value="S3B">S3B</option><option value="S4A">S4A</option><option value="S4B">S4B</option></select>
+          </div>
+          <div class="form-group"><label>Gender</label>
+            <select id="newStudentGender"><option value="F">Female</option><option value="M">Male</option></select>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="addStudent()">+ Add Student</button>
+      </div>
+      <div id="studentList"></div>
+    </div>
+  </div>
+
+  <!-- Teachers Sub -->
+  <div class="admin-sub-page" id="adminTeachers">
+    <div class="section-card">
+      <div class="section-header"><h3>Teachers</h3></div>
+      <div class="add-form">
+        <div class="form-row">
+          <div class="form-group"><label>Full Name</label><input type="text" id="newTeacherName" placeholder="e.g. Mr. Okiror Noel"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Subject</label>
+            <select id="newTeacherSubject">
+              <option value="MATHEMATICS">Mathematics</option>
+              <option value="ENGLISH">English Language</option>
+              <option value="HISTORY">History</option>
+              <option value="GEOGRAPHY">Geography</option>
+              <option value="PHYSICS">Physics</option>
+              <option value="CHEMISTRY">Chemistry</option>
+              <option value="BIOLOGY">Biology</option>
+              <option value="ENT EDUC">Entrepreneurship Education</option>
+              <option value="KISWAHILI">Kiswahili</option>
+              <option value="PHYSICAL EDUC">Physical Education</option>
+              <option value="CHRISTIAN R.E">Christian Religious Education</option>
+              <option value="ICT">ICT</option>
+              <option value="AGRICULTURE">Agriculture</option>
+              <option value="ART & DESIGN">Art & Design</option>
+              <option value="LIT IN ENG">Literature in English</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Login ID</label><input type="text" id="newTeacherLogin" placeholder="e.g. teacher2"></div>
+          <div class="form-group"><label>Password</label><input type="text" id="newTeacherPass" placeholder="Password"></div>
+        </div>
+        <button class="btn-primary" onclick="addTeacher()">+ Add Teacher</button>
+      </div>
+      <div id="teacherList"></div>
+    </div>
+  </div>
+
+  <!-- Classes Sub -->
+  <div class="admin-sub-page" id="adminClasses">
+    <div class="section-card">
+      <div class="section-header"><h3>Classes & Class Teachers</h3></div>
+      <div id="classList" style="padding:10px;"></div>
+    </div>
+  </div>
+
+  <!-- All Reports Sub -->
+  <div class="admin-sub-page" id="adminReports">
+    <div class="section-card">
+      <div class="section-header"><h3>All Student Reports</h3></div>
+      <div class="section-body">
+        <div class="form-group">
+          <label>Filter by Class</label>
+          <select id="filterClass" onchange="renderAdminReports()">
+            <option value="all">All Classes</option>
+            <option value="S1A">S1A</option><option value="S1B">S1B</option>
+            <option value="S2A">S2A</option><option value="S2B">S2B</option>
+          </select>
+        </div>
+      </div>
+      <div id="adminReportList"></div>
+    </div>
+  </div>
+
+  <!-- Settings Sub -->
+  <div class="admin-sub-page" id="adminSettings">
+    <div class="section-card">
+      <div class="section-header"><h3>School Settings</h3></div>
+      <div class="add-form">
+        <div class="form-group"><label>Academic Term</label>
+          <select id="settingTerm"><option>Term One</option><option>Term Two</option><option>Term Three</option></select>
+        </div>
+        <div class="form-group"><label>Academic Year</label>
+          <input type="text" id="settingYear" value="2025">
+        </div>
+        <div class="form-group"><label>Head Teacher Name</label>
+          <input type="text" id="settingHT" value="NYAKOOJO GEORGE Capt.">
+        </div>
+        <div class="form-group"><label>Next Term Begins</label>
+          <input type="text" id="settingNextTerm" value="26th May 2025">
+        </div>
+        <button class="btn-primary" onclick="saveSettings()">Save Settings</button>
+        <div id="settingsMsg" class="hidden"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================ TEACHER DASHBOARD ================ -->
+<div id="teacherPage" class="page">
+  <div class="page-title" id="teacherWelcome">Welcome, Teacher</div>
+  <div class="page-sub" id="teacherSubjectLabel">Enter marks for your subject</div>
+
+  <div class="section-card">
+    <div class="section-header">
+      <h3 id="teacherSubjectTitle">–</h3>
+      <div class="badge" id="teacherClassBadge">–</div>
+    </div>
+    <div class="section-body">
+      <div class="flex gap-12 align-center" style="margin-bottom:12px;flex-wrap:wrap;">
+        <div class="form-group" style="flex:1;min-width:120px;margin:0;">
+          <label>Select Class</label>
+          <select id="teacherClassSel" onchange="loadTeacherStudents()">
+            <option value="">Choose class...</option>
+          </select>
+        </div>
+        <div style="padding-top:18px;">
+          <button class="btn-primary" onclick="saveTeacherMarks()" style="padding:10px 20px;font-size:13px;">💾 Save Marks</button>
+        </div>
+      </div>
+      <div id="teacherSaveMsg" class="hidden"></div>
+    </div>
+    <div id="teacherStudentList" class="section-body" style="padding-top:0;">
+      <div style="color:var(--text-light);font-size:13px;text-align:center;padding:20px;">Select a class to enter marks</div>
+    </div>
+  </div>
+
+  <div class="section-card" style="padding:14px 18px;">
+    <h4 style="font-family:'Bitter',serif;color:var(--army-green);font-size:14px;margin-bottom:8px;">📊 Grading Key</h4>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;">
+      <div><span class="grade-pill grade-A">A</span> 90–100 — Exceptional</div>
+      <div><span class="grade-pill grade-B">B</span> 70–89 — Outstanding</div>
+      <div><span class="grade-pill grade-C">C</span> 50–69 — Satisfactory</div>
+      <div><span class="grade-pill grade-D">D</span> 30–49 — Basic</div>
+      <div><span class="grade-pill grade-E">E</span> 0–29 — Elementary</div>
+    </div>
+    <p style="font-size:10px;color:var(--text-light);margin-top:8px;">Formative = 20% | Summative = 80% | Total = 100%</p>
+  </div>
+</div>
+
+<!-- ================ REPORT VIEW (Admin/Parent) ================ -->
+<div id="reportsPage" class="page">
+  <div class="page-title">Student Reports</div>
+  <div class="page-sub">View & print end-of-term report cards</div>
+
+  <div class="section-card" style="padding:14px;">
+    <div class="form-group">
+      <label>Search Student</label>
+      <input type="text" id="searchStudentInput" placeholder="Type name..." oninput="filterStudentsForReport()">
+    </div>
+    <div class="form-group">
+      <label>Filter by Class</label>
+      <select id="reportClassFilter" onchange="filterStudentsForReport()">
+        <option value="all">All Classes</option>
+        <option value="S1A">S1A</option><option value="S1B">S1B</option>
+        <option value="S2A">S2A</option><option value="S2B">S2B</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="studentSelectList"></div>
+  <div id="reportCardDisplay" class="hidden"></div>
+</div>
+
+<!-- ================ PARENT VIEW ================ -->
+<div id="parentPage" class="page">
+  <div class="page-title">Parent Portal</div>
+  <div class="page-sub">View your child's report card</div>
+  <div id="parentReportDisplay"></div>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let DB = {
+  settings: {
+    term: 'Term One',
+    year: '2025',
+    headTeacher: 'NYAKOOJO GEORGE Capt.',
+    nextTerm: '26th May 2025',
+    school: 'UGANDA PEOPLES\' DEFENCE FORCES\nBONDO ARMY SECONDARY SCHOOL',
+    address: 'P.O.BOX 207 ARUA',
+    tel: '0776-572400'
+  },
+  students: [
+    {id:'s001',name:'AKELLO DOREEN',class:'S1B',gender:'F'},
+    {id:'s002',name:'OKELLO JAMES',class:'S1B',gender:'M'},
+    {id:'s003',name:'ATIM GRACE',class:'S1A',gender:'F'},
+    {id:'s004',name:'OJOK BRIAN',class:'S1A',gender:'M'},
+    {id:'s005',name:'ABER STELLA',class:'S2A',gender:'F'},
+    {id:'s006',name:'OKWIR DAVID',class:'S2A',gender:'M'},
+  ],
+  teachers: [
+    {id:'t001',name:'Mrs. Kiconco Rebecca',subject:'ENGLISH',login:'teacher1',pass:'pass',classTeacher:'S1B'},
+    {id:'t002',name:'Mr. Rutooto John Bosco',subject:'MATHEMATICS',login:'teacher2',pass:'pass',classTeacher:'S1A'},
+    {id:'t003',name:'Mr. Akol Faith',subject:'CHEMISTRY',login:'teacher3',pass:'pass',classTeacher:'S2A'},
+    {id:'t004',name:'Mrs. Aloyo Sandra',subject:'PHYSICAL EDUC',login:'teacher4',pass:'pass',classTeacher:''},
+  ],
+  users: [
+    {login:'admin',pass:'admin123',role:'admin',name:'Administrator'},
+    {login:'parent1',pass:'pass',role:'parent',name:'Mr. Akello (Parent)',studentId:'s001'},
+  ],
+  marks: {
+    // studentId: { SUBJECT: { formative, summative } }
+  },
+  classes: ['S1A','S1B','S2A','S2B','S3A','S3B','S4A','S4B']
+};
+
+const SUBJECTS = [
+  'MATHEMATICS','ENGLISH','HISTORY','GEOGRAPHY','PHYSICS',
+  'CHEMISTRY','BIOLOGY','ENT EDUC','KISWAHILI','PHYSICAL EDUC',
+  'CHRISTIAN R.E','ICT','AGRICULTURE','ART & DESIGN','LIT IN ENG'
+];
+
+let currentUser = null;
+let currentRole = 'admin';
+
+// ============================================================
+// GRADING
+// ============================================================
+function calcTotal(f, s) {
+  const fm = parseFloat(f) || 0;
+  const sm = parseFloat(s) || 0;
+  return Math.min(100, (fm * 0.2) + (sm * 0.8));
+  // Actually per card: formative already given as /20, summative as raw /80
+  // Total = formative + summative directly
+}
+function rawTotal(f, s) {
+  return (parseFloat(f)||0) + (parseFloat(s)||0);
+}
+function getGrade(total) {
+  if (total >= 90) return 'A';
+  if (total >= 70) return 'B';
+  if (total >= 50) return 'C';
+  if (total >= 30) return 'D';
+  return 'E';
+}
+function getDescriptor(grade) {
+  const d = {A:'Exceptional',B:'Outstanding',C:'Satisfactory',D:'Basic',E:'Elementary'};
+  return d[grade]||'';
+}
+function getIdentifier(grade) {
+  const d = {A:3,B:2.5,C:2,D:1.5,E:1};
+  return d[grade]||1;
+}
+
+function computeStudentSummary(studentId) {
+  const marks = DB.marks[studentId] || {};
+  let totalScore = 0, count = 0;
+  let subjects = [];
+  SUBJECTS.forEach(sub => {
+    const m = marks[sub];
+    if (m && (m.formative !== '' || m.summative !== '')) {
+      const f = parseFloat(m.formative)||0;
+      const s = parseFloat(m.summative)||0;
+      const total = f + s;
+      const grade = getGrade(total);
+      const teacher = DB.teachers.find(t=>t.subject===sub);
+      subjects.push({ subject: sub, formative: f, summative: s, total, grade, teacherName: teacher ? teacher.name : '–' });
+      totalScore += total;
+      count++;
+    }
+  });
+  const avg = count ? (totalScore/count) : 0;
+  const avgGrade = getGrade(avg);
+  const identifier = subjects.length ? (subjects.reduce((a,b)=>a+getIdentifier(b.grade),0)/subjects.length).toFixed(2) : '–';
+  
+  // Result determination
+  let result = 1;
+  const hasE = subjects.some(s=>s.grade==='E');
+  if (subjects.length < 8) result = 2;
+  else if (hasE) result = 3;
+  
+  return { subjects, avg: avg.toFixed(1), avgGrade, identifier, result, count };
+}
+
+// ============================================================
+// AUTOMATED COMMENTS
+// ============================================================
+function getClassTeacherComment(summary, student) {
+  const avg = parseFloat(summary.avg);
+  const grade = summary.avgGrade;
+  const name = student.name.split(' ')[0];
+  const pronoun = student.gender === 'F' ? 'She' : 'He';
+  const pronoun2 = student.gender === 'F' ? 'her' : 'his';
+  const comments = {
+    A: [
+      `${name} has demonstrated outstanding academic excellence this term. ${pronoun} consistently shows deep understanding and creativity in all subjects. Keep it up!`,
+      `Excellent performance! ${name} is a top achiever and role model. ${pronoun} should maintain this outstanding standard.`,
+    ],
+    B: [
+      `${name} has performed very well this term. ${pronoun} shows a high level of competency in most subjects. ${pronoun} is encouraged to push for excellence.`,
+      `Good work! ${name} has shown commendable effort. With continued dedication, ${pronoun2} potential to excel is very high.`,
+    ],
+    C: [
+      `${name} has shown satisfactory performance. ${pronoun} needs to work harder on ${pronoun2} weaker subjects to improve ${pronoun2} overall grade.`,
+      `${name} performed adequately this term. ${pronoun} is encouraged to seek extra help in areas of weakness and remain consistent.`,
+    ],
+    D: [
+      `${name} needs to put in more effort. ${pronoun} should focus more on studying, attend all classes, and seek guidance from teachers regularly.`,
+      `${name} has shown basic understanding but must improve significantly. ${pronoun2} class teacher will provide extra support next term.`,
+    ],
+    E: [
+      `${name} needs urgent academic intervention. ${pronoun2} parents are strongly encouraged to provide a conducive study environment at home. Extra tuition is advised.`,
+      `${name} must work much harder. ${pronoun} should attend extra lessons, revise regularly, and consult teachers for help immediately.`,
+    ],
+  };
+  const arr = comments[grade] || comments['C'];
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function getHeadTeacherComment(summary, student) {
+  const avg = parseFloat(summary.avg);
+  const name = student.name.split(' ')[0];
+  if (avg >= 90) return `Exceptional results. ${name} has made the school very proud. We look forward to continued excellence.`;
+  if (avg >= 70) return `Outstanding performance. ${name} is on the right path. We encourage ${student.gender==='F'?'her':'him'} to sustain this momentum next term.`;
+  if (avg >= 60) return `Promising results. ${name} shows good potential. We encourage more effort in weaker subjects.`;
+  if (avg >= 50) return `Satisfactory performance. With more dedication and support from parents, ${name} can do much better next term.`;
+  if (avg >= 30) return `${name} must improve significantly. We urge parents to support ${student.gender==='F'?'her':'him'} at home. Extra revision is essential.`;
+  return `We are concerned about ${name}'s performance. An urgent meeting with parents and the class teacher is recommended before the next term.`;
+}
+
+// ============================================================
+// AUTH & NAVIGATION
+// ============================================================
+function setRole(role, btn) {
+  currentRole = role;
+  document.querySelectorAll('.login-role-tabs button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  document.getElementById('loginError').classList.add('hidden');
+
+  // Check admin
+  if (u === 'admin' && p === 'admin123') {
+    currentUser = {login:'admin',role:'admin',name:'Administrator'};
+    showPage('admin');
+    return;
+  }
+  // Check teachers
+  const teacher = DB.teachers.find(t=>t.login===u && t.pass===p);
+  if (teacher) {
+    currentUser = {login:u,role:'teacher',name:teacher.name,teacherId:teacher.id};
+    showPage('teacher');
+    return;
+  }
+  // Check parents
+  const parentUser = DB.users.find(usr=>usr.login===u && usr.pass===p && usr.role==='parent');
+  if (parentUser) {
+    currentUser = parentUser;
+    showPage('parent');
+    return;
+  }
+  document.getElementById('loginError').classList.remove('hidden');
+}
+
+function showPage(role) {
+  document.getElementById('loginPage').style.display = 'none';
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('userInfoBtn').style.display = 'flex';
+  document.getElementById('currentUserName').textContent = currentUser.name;
+
+  if (role === 'admin') {
+    document.getElementById('adminPage').classList.add('active');
+    initAdmin();
+  } else if (role === 'teacher') {
+    document.getElementById('teacherPage').classList.add('active');
+    initTeacher();
+  } else if (role === 'parent') {
+    document.getElementById('parentPage').classList.add('active');
+    initParent();
+  }
+}
+
+function showLogout() {
+  if (confirm('Logout?')) {
+    currentUser = null;
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('loginPage').style.display = 'flex';
+    document.getElementById('userInfoBtn').style.display = 'none';
+    document.getElementById('loginUser').value='';
+    document.getElementById('loginPass').value='';
+  }
+}
+
+// ============================================================
+// ADMIN
+// ============================================================
+function initAdmin() {
+  updateStats();
+  renderStudentList();
+  renderTeacherList();
+  renderClassList();
+  renderAdminReports();
+  loadSettings();
+}
+
+function updateStats() {
+  document.getElementById('statStudents').textContent = DB.students.length;
+  document.getElementById('statTeachers').textContent = DB.teachers.length;
+  document.getElementById('statClasses').textContent = [...new Set(DB.students.map(s=>s.class))].length;
+  const withMarks = DB.students.filter(s => DB.marks[s.id] && Object.keys(DB.marks[s.id]).length > 0).length;
+  document.getElementById('statReports').textContent = withMarks;
+}
+
+function adminTab(tab, btnEl) {
+  document.querySelectorAll('.admin-sub-page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.admin-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('admin'+cap(tab)).classList.add('active');
+  if (btnEl) btnEl.classList.add('active');
+  else {
+    document.querySelectorAll('.admin-tab').forEach(b=>{
+      if(b.textContent.trim().toLowerCase().startsWith(tab)) b.classList.add('active');
+    });
+  }
+}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+
+function renderStudentList() {
+  const el = document.getElementById('studentList');
+  document.getElementById('studentCount').textContent = DB.students.length;
+  el.innerHTML = DB.students.map((s,i)=>`
+    <div class="list-item">
+      <div>
+        <div class="item-main">${s.name}</div>
+        <div class="item-sub">${s.class} • ${s.gender==='F'?'Female':'Male'}</div>
+      </div>
+      <div class="item-actions">
+        <button class="btn-secondary" style="padding:6px 12px;font-size:11px;" onclick="viewReport('${s.id}')">📋 Report</button>
+        <button class="btn-danger" style="padding:6px 12px;font-size:11px;" onclick="deleteStudent(${i})">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addStudent() {
+  const name = document.getElementById('newStudentName').value.trim().toUpperCase();
+  const cls = document.getElementById('newStudentClass').value;
+  const gender = document.getElementById('newStudentGender').value;
+  if (!name) return alert('Enter student name');
+  const id = 's' + Date.now();
+  DB.students.push({id,name,class:cls,gender});
+  document.getElementById('newStudentName').value = '';
+  renderStudentList();
+  updateStats();
+  renderAdminReports();
+  populateTeacherClasses();
+}
+function deleteStudent(i) {
+  if (confirm('Delete student?')) {
+    DB.students.splice(i,1);
+    renderStudentList();
+    updateStats();
+  }
+}
+
+function renderTeacherList() {
+  const el = document.getElementById('teacherList');
+  el.innerHTML = DB.teachers.map((t,i)=>`
+    <div class="list-item">
+      <div>
+        <div class="item-main">${t.name}</div>
+        <div class="item-sub">${t.subject} • Login: <b>${t.login}</b> ${t.classTeacher?'• Class Teacher: '+t.classTeacher:''}</div>
+      </div>
+      <button class="btn-danger" style="padding:6px 12px;font-size:11px;" onclick="deleteTeacher(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function addTeacher() {
+  const name = document.getElementById('newTeacherName').value.trim();
+  const subject = document.getElementById('newTeacherSubject').value;
+  const login = document.getElementById('newTeacherLogin').value.trim();
+  const pass = document.getElementById('newTeacherPass').value;
+  if (!name||!login||!pass) return alert('Fill all fields');
+  const id = 't'+Date.now();
+  DB.teachers.push({id,name,subject,login,pass,classTeacher:''});
+  document.getElementById('newTeacherName').value='';
+  document.getElementById('newTeacherLogin').value='';
+  document.getElementById('newTeacherPass').value='';
+  renderTeacherList();
+  updateStats();
+}
+function deleteTeacher(i){
+  if(confirm('Delete teacher?')){DB.teachers.splice(i,1);renderTeacherList();updateStats();}
+}
+
+function renderClassList() {
+  const classes = [...new Set(DB.students.map(s=>s.class))].sort();
+  document.getElementById('classList').innerHTML = classes.map(cls=>{
+    const ct = DB.teachers.find(t=>t.classTeacher===cls);
+    const count = DB.students.filter(s=>s.class===cls).length;
+    return `<div class="list-item">
+      <div>
+        <div class="item-main">${cls}</div>
+        <div class="item-sub">${count} students • Class Teacher: ${ct?ct.name:'Not assigned'}</div>
+      </div>
+      <select onchange="setClassTeacher('${cls}',this.value)" style="font-size:12px;padding:6px;border-radius:8px;border:1.5px solid var(--border);">
+        <option value="">Assign teacher...</option>
+        ${DB.teachers.map(t=>`<option value="${t.id}" ${t.classTeacher===cls?'selected':''}>${t.name}</option>`).join('')}
+      </select>
+    </div>`;
+  }).join('');
+}
+function setClassTeacher(cls, tid) {
+  DB.teachers.forEach(t=>{if(t.classTeacher===cls)t.classTeacher='';});
+  const t = DB.teachers.find(t=>t.id===tid);
+  if(t) t.classTeacher=cls;
+  renderClassList();
+}
+
+function renderAdminReports() {
+  const filter = document.getElementById('filterClass')?.value || 'all';
+  const students = filter==='all'?DB.students:DB.students.filter(s=>s.class===filter);
+  document.getElementById('adminReportList').innerHTML = students.map(s=>{
+    const summary = computeStudentSummary(s.id);
+    return `<div class="list-item">
+      <div>
+        <div class="item-main">${s.name}</div>
+        <div class="item-sub">${s.class} • Avg: <b>${summary.avg}%</b> • Grade: <b>${summary.avgGrade}</b> • ${summary.count} subjects</div>
+      </div>
+      <button class="btn-secondary" style="padding:6px 12px;font-size:11px;" onclick="viewReport('${s.id}')">View</button>
+    </div>`;
+  }).join('') || '<div style="padding:16px;color:var(--text-light);">No students found.</div>';
+}
+
+function loadSettings() {
+  document.getElementById('settingTerm').value = DB.settings.term;
+  document.getElementById('settingYear').value = DB.settings.year;
+  document.getElementById('settingHT').value = DB.settings.headTeacher;
+  document.getElementById('settingNextTerm').value = DB.settings.nextTerm;
+}
+function saveSettings() {
+  DB.settings.term = document.getElementById('settingTerm').value;
+  DB.settings.year = document.getElementById('settingYear').value;
+  DB.settings.headTeacher = document.getElementById('settingHT').value;
+  DB.settings.nextTerm = document.getElementById('settingNextTerm').value;
+  const msg = document.getElementById('settingsMsg');
+  msg.className='alert alert-success';msg.textContent='✅ Settings saved!';msg.classList.remove('hidden');
+  setTimeout(()=>msg.classList.add('hidden'),2500);
+}
+
+// ============================================================
+// TEACHER
+// ============================================================
+function initTeacher() {
+  const teacher = DB.teachers.find(t=>t.id===currentUser.teacherId);
+  if (!teacher) return;
+  document.getElementById('teacherWelcome').textContent = 'Welcome, ' + teacher.name.split(' ').slice(-1)[0];
+  document.getElementById('teacherSubjectLabel').textContent = 'Enter marks for: ' + teacher.subject;
+  document.getElementById('teacherSubjectTitle').textContent = teacher.subject;
+  populateTeacherClasses();
+}
+
+function populateTeacherClasses() {
+  const sel = document.getElementById('teacherClassSel');
+  if (!sel) return;
+  const classes = [...new Set(DB.students.map(s=>s.class))].sort();
+  sel.innerHTML = '<option value="">Choose class...</option>' + classes.map(c=>`<option value="${c}">${c}</option>`).join('');
+  document.getElementById('teacherClassBadge').textContent = '–';
+}
+
+function loadTeacherStudents() {
+  const cls = document.getElementById('teacherClassSel').value;
+  const teacher = DB.teachers.find(t=>t.id===currentUser.teacherId);
+  const container = document.getElementById('teacherStudentList');
+  document.getElementById('teacherClassBadge').textContent = cls || '–';
+  if (!cls || !teacher) {
+    container.innerHTML = '<div style="color:var(--text-light);font-size:13px;text-align:center;padding:20px;">Select a class to enter marks</div>';
+    return;
+  }
+  const students = DB.students.filter(s=>s.class===cls);
+  if (!students.length) {
+    container.innerHTML = '<div style="color:var(--text-light);font-size:13px;text-align:center;padding:16px;">No students in this class.</div>';
+    return;
+  }
+  container.innerHTML = `
+    <div style="display:flex;gap:8px;font-size:10px;font-weight:700;color:var(--text-light);padding:0 0 8px 0;text-transform:uppercase;">
+      <div style="flex:1;">Student</div>
+      <div style="width:64px;text-align:center;">Form.<br>(20)</div>
+      <div style="width:64px;text-align:center;">Summ.<br>(80)</div>
+      <div style="width:48px;text-align:center;">Total</div>
+      <div style="width:36px;text-align:center;">Grade</div>
+    </div>
+    ${students.map(s=>{
+      const m = DB.marks[s.id]?.[teacher.subject] || {formative:'',summative:''};
+      const total = rawTotal(m.formative, m.summative);
+      const grade = (m.formative!==''||m.summative!=='') ? getGrade(total) : '–';
+      const gradeClass = grade!=='–' ? 'grade-'+grade : 'grade-x';
+      return `<div class="student-row" id="row_${s.id}">
+        <div class="student-name">${s.name}</div>
+        <div class="marks-inputs">
+          <div>
+            <input type="number" min="0" max="20" step="0.5" value="${m.formative}" placeholder="0"
+              id="f_${s.id}" oninput="liveUpdate('${s.id}','${teacher.subject}')">
+          </div>
+          <div>
+            <input type="number" min="0" max="80" step="0.5" value="${m.summative}" placeholder="0"
+              id="s_${s.id}" oninput="liveUpdate('${s.id}','${teacher.subject}')">
+          </div>
+          <div style="text-align:center;font-weight:700;font-size:13px;min-width:36px;" id="tot_${s.id}">${(m.formative!==''||m.summative!=='') ? total.toFixed(1) : '–'}</div>
+          <span class="grade-pill ${gradeClass}" id="gr_${s.id}">${grade}</span>
+        </div>
+      </div>`;
+    }).join('')}
+  `;
+}
+
+function liveUpdate(sid, subject) {
+  const f = document.getElementById('f_'+sid)?.value;
+  const s = document.getElementById('s_'+sid)?.value;
+  const total = rawTotal(f,s);
+  const grade = (f!==''||s!=='') ? getGrade(total) : '–';
+  const gradeClass = grade!=='–' ? 'grade-'+grade : 'grade-x';
+  const totEl = document.getElementById('tot_'+sid);
+  const grEl = document.getElementById('gr_'+sid);
+  if(totEl) totEl.textContent = (f!==''||s!=='') ? total.toFixed(1) : '–';
+  if(grEl) { grEl.textContent=grade; grEl.className='grade-pill '+gradeClass; }
+}
+
+function saveTeacherMarks() {
+  const cls = document.getElementById('teacherClassSel').value;
+  const teacher = DB.teachers.find(t=>t.id===currentUser.teacherId);
+  if (!cls||!teacher) return;
+  const students = DB.students.filter(s=>s.class===cls);
+  students.forEach(s=>{
+    const f = document.getElementById('f_'+s.id)?.value;
+    const sv = document.getElementById('s_'+s.id)?.value;
+    if (!DB.marks[s.id]) DB.marks[s.id] = {};
+    DB.marks[s.id][teacher.subject] = {formative: f||'', summative: sv||''};
+  });
+  const msg = document.getElementById('teacherSaveMsg');
+  msg.className='alert alert-success';
+  msg.innerHTML='✅ Marks saved for '+cls+' — '+teacher.subject;
+  msg.classList.remove('hidden');
+  setTimeout(()=>msg.classList.add('hidden'),3000);
+}
+
+// ============================================================
+// REPORT CARD
+// ============================================================
+function viewReport(studentId) {
+  const student = DB.students.find(s=>s.id===studentId);
+  if (!student) return;
+  const summary = computeStudentSummary(studentId);
+  const classTeacher = DB.teachers.find(t=>t.classTeacher===student.class);
+  const ctComment = getClassTeacherComment(summary, student);
+  const htComment = getHeadTeacherComment(summary, student);
+  const resultLabels = {
+    1: 'RESULT 1 – Would fulfill all stipulated conditions for a UCE certificate at UNEB.',
+    2: 'RESULT 2 – Did not sit for some compulsory subjects or minimum of 8 subjects.',
+    3: 'RESULT 3 – Achieved basic level E in all subjects taken.',
+    4: 'RESULT 4 – Registered but missed all assessments.'
+  };
+
+  const html = `
+    <div class="report-card">
+      <div class="rc-header">
+        <div style="font-size:12px;opacity:.7;margin-bottom:4px;">Uganda Peoples' Defence Forces</div>
+        <div class="school-title">BONDO ARMY SECONDARY SCHOOL</div>
+        <div class="rc-meta">P.O.BOX 207 ARUA | Email: bondo.armyss@yahoo.com | TEL: 0776-572400</div>
+        <div class="report-title">Learner's End of ${DB.settings.term} Report Card ${DB.settings.year}</div>
+      </div>
+      <div class="rc-student-info">
+        <div class="info-item"><div class="info-label">Name</div><div class="info-value">${student.name}</div></div>
+        <div class="info-item"><div class="info-label">Class/Stream</div><div class="info-value">${student.class}</div></div>
+        <div class="info-item"><div class="info-label">Gender</div><div class="info-value">${student.gender==='F'?'Female':'Male'}</div></div>
+      </div>
+      <div style="padding:10px 14px;font-size:12px;font-weight:700;color:var(--army-green);text-transform:uppercase;letter-spacing:.5px;">Assessment Results Summary</div>
+      <div class="rc-table-wrap">
+        <table class="rc-table">
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Formative (20%)</th>
+              <th>Summative (80%)</th>
+              <th>Total (100%)</th>
+              <th>Grade</th>
+              <th>Teacher</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${summary.subjects.map(s=>`<tr>
+              <td>${s.subject}</td>
+              <td>${s.formative}</td>
+              <td>${s.summative}</td>
+              <td>${s.total.toFixed(1)}</td>
+              <td><span class="grade-pill grade-${s.grade}">${s.grade}</span></td>
+              <td style="font-size:10px;">${s.teacherName}</td>
+            </tr>`).join('')}
+            ${summary.subjects.length===0?'<tr><td colspan="6" style="text-align:center;color:var(--text-light);padding:16px;">No marks entered yet</td></tr>':''}
+          </tbody>
+        </table>
+      </div>
+      <div class="rc-overall">
+        <div class="overall-item"><div class="label">Overall Average Score</div><div class="value">${summary.avg}%</div></div>
+        <div class="overall-item"><div class="label">Identifier (out of 3)</div><div class="value">${summary.identifier}</div></div>
+        <div class="overall-item"><div class="label">Descriptor</div><div class="value">${getDescriptor(summary.avgGrade)}</div></div>
+        <div class="overall-item"><div class="label">Subjects</div><div class="value">${summary.count}</div></div>
+      </div>
+
+      <div class="rc-grading">
+        <h4>📊 New Grading System</h4>
+        <div class="grade-legend">
+          <div class="grade-legend-item"><span class="gl-grade grade-pill grade-A">A</span><div><div class="gl-name">Exceptional</div><div class="gl-desc">Extraordinary competency; applies skills innovatively</div></div></div>
+          <div class="grade-legend-item"><span class="gl-grade grade-pill grade-B">B</span><div><div class="gl-name">Outstanding</div><div class="gl-desc">High competency; applies acquired knowledge well</div></div></div>
+          <div class="grade-legend-item"><span class="gl-grade grade-pill grade-C">C</span><div><div class="gl-name">Satisfactory</div><div class="gl-desc">Adequate competency in real life situations</div></div></div>
+          <div class="grade-legend-item"><span class="gl-grade grade-pill grade-D">D</span><div><div class="gl-name">Basic</div><div class="gl-desc">Minimum level of competency demonstrated</div></div></div>
+          <div class="grade-legend-item"><span class="gl-grade grade-pill grade-E">E</span><div><div class="gl-name">Elementary</div><div class="gl-desc">Below basic level of competency</div></div></div>
+        </div>
+      </div>
+
+      <div class="rc-result-bar">
+        <div class="rc-result-inner result-${summary.result}">${resultLabels[summary.result]}</div>
+      </div>
+
+      <div class="rc-comments">
+        <h4>💬 Comments</h4>
+        <div class="comment-row">
+          <div class="comment-label">Class Teacher's Comment</div>
+          <div class="comment-text">${ctComment}</div>
+          <div class="comment-sign">${classTeacher?classTeacher.name:'–'}</div>
+        </div>
+        <div class="comment-row">
+          <div class="comment-label">Head Teacher's Comment</div>
+          <div class="comment-text">${htComment}</div>
+          <div class="comment-sign">${DB.settings.headTeacher}</div>
+        </div>
+      </div>
+
+      <div class="rc-footer">
+        <span>Next term begins: <b>${DB.settings.nextTerm}</b></span>
+        <span><i>Motto: 'Education For Peace And Prosperity'</i></span>
+      </div>
+    </div>
+
+    <div class="flex gap-8 mt-16 wrap no-print">
+      <button class="btn-primary" style="flex:1;" onclick="window.print()">🖨️ Print Report</button>
+      <button class="btn-secondary" onclick="closeReport()">✕ Close</button>
+    </div>
+  `;
+
+  // Show in appropriate container
+  if (currentUser.role === 'admin') {
+    // Show in a modal-like overlay within the page
+    showReportModal(html);
+  } else {
+    document.getElementById('parentReportDisplay').innerHTML = html;
+  }
+}
+
+function showReportModal(html) {
+  let modal = document.getElementById('reportModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'reportModal';
+    modal.style.cssText = `
+      position:fixed;top:0;left:0;right:0;bottom:0;
+      background:rgba(0,0,0,0.7);z-index:200;overflow-y:auto;
+      padding:20px 16px;
+    `;
+    document.body.appendChild(modal);
+  }
+  modal.innerHTML = `<div style="max-width:680px;margin:0 auto;">${html}</div>`;
+  modal.style.display='block';
+}
+function closeReport() {
+  const modal = document.getElementById('reportModal');
+  if (modal) modal.style.display='none';
+}
+
+// ============================================================
+// REPORTS PAGE (Admin)
+// ============================================================
+function filterStudentsForReport() {
+  const search = document.getElementById('searchStudentInput')?.value.toLowerCase()||'';
+  const cls = document.getElementById('reportClassFilter')?.value||'all';
+  let students = DB.students;
+  if (cls!=='all') students = students.filter(s=>s.class===cls);
+  if (search) students = students.filter(s=>s.name.toLowerCase().includes(search));
+  document.getElementById('studentSelectList').innerHTML = students.map(s=>`
+    <div class="student-list-item" onclick="viewReport('${s.id}')">
+      <div>
+        <div class="sli-name">${s.name}</div>
+        <div class="sli-class">${s.class} • ${computeStudentSummary(s.id).count} subjects recorded</div>
+      </div>
+      <span class="sli-arrow">›</span>
+    </div>
+  `).join('') || '<div style="color:var(--text-light);font-size:13px;padding:16px;">No students found.</div>';
+}
+
+// ============================================================
+// PARENT
+// ============================================================
+function initParent() {
+  if (!currentUser.studentId) {
+    document.getElementById('parentReportDisplay').innerHTML = '<div class="alert alert-info">No student linked to this account.</div>';
+    return;
+  }
+  viewReport(currentUser.studentId);
+}
+
+// Populate initial data and render
+(function initApp() {
+  // Pre-seed some marks for demo
+  DB.marks['s001'] = {
+    'MATHEMATICS': {formative:'6',summative:'18'},
+    'ENGLISH': {formative:'6',summative:'60'},
+    'HISTORY': {formative:'12',summative:'53'},
+    'GEOGRAPHY': {formative:'20',summative:'28'},
+    'PHYSICS': {formative:'17.3',summative:'44'},
+    'CHEMISTRY': {formative:'17.3',summative:'56'},
+    'BIOLOGY': {formative:'17.3',summative:'34'},
+    'ENT EDUC': {formative:'18',summative:'25'},
+    'KISWAHILI': {formative:'6',summative:'25'},
+    'PHYSICAL EDUC': {formative:'14',summative:'60'},
+    'CHRISTIAN R.E': {formative:'18.7',summative:'72'},
+    'AGRICULTURE': {formative:'18',summative:'60'},
+  };
+
+  // Add teacher users to DB.users
+  DB.teachers.forEach(t=>{
+    const exists = DB.users.find(u=>u.login===t.login);
+    if(!exists) DB.users.push({login:t.login,pass:t.pass,role:'teacher',name:t.name,teacherId:t.id});
+  });
+})();
+</script>
+</body>
+</html>
